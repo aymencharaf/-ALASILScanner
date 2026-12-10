@@ -1,4 +1,4 @@
-workflows:
+﻿workflows:
   alasil-scanner-android:
     name: ALASIL Scanner - Android APK
     max_build_duration: 60
@@ -8,30 +8,21 @@ workflows:
       java: 17
 
     scripts:
-      - name: Check project and generate Gradle wrapper
+      - name: Check Android project
         script: |
           set -e
-          echo "Checking Android project..."
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
+
+      - name: Build APK
+        script: |
+          set -e
           if [ ! -f gradlew ]; then
-            echo "Gradle wrapper is missing; generating it with the installed Gradle."
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x gradlew
-
-      - name: Build signed debug APK
-        script: |
-          set -e
           ./gradlew --no-daemon --stacktrace clean assembleDebug
 
     artifacts:
       - app/build/outputs/apk/debug/*.apk
       - app/build/outputs/apk/debug/output-metadata.json
-
-    publishing:
-      email:
-        recipients: []
-        notify:
-          success: false
-          failure: false
